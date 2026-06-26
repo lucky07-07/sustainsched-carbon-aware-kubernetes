@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sustaincloud
+  labels:
+    app.kubernetes.io/part-of: sustainable-cloud-orchestration
+    phase: "1"

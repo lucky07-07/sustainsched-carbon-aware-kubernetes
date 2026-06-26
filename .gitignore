@@ -1,0 +1,44 @@
+# --- Secrets / credentials ---
+.env
+credentials.json
+*.key
+*.pem
+secrets.*
+
+# --- Documents (keep .docx reports) ---
+*.pdf
+*.pptx
+
+# --- Python / caches ---
+__pycache__/
+*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- Node ---
+node_modules/
+
+# --- Logs / temp / OS ---
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# --- IDE / tooling ---
+.vscode/
+.idea/
+.claude/
+
+# --- Large model / data files ---
+*.h5
+*.pkl
+*.pt
+*.bin
+*.parquet
+
+# --- Docker / K8s local state ---
+*.kubeconfig

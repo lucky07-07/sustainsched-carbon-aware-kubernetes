@@ -1,0 +1,5 @@
+fetched_at,from,to,region_id,dnoregion,shortname,forecast,index
+2026-05-15T10:00:00+00:00,2026-05-15T09:30Z,2026-05-15T10:00Z,1,Scottish Hydro Electric Power Distribution,North Scotland,40,very low
+2026-05-15T10:00:00+00:00,2026-05-15T09:30Z,2026-05-15T10:00Z,2,SP Distribution,South Scotland,55,low
+2026-05-15T10:00:00+00:00,2026-05-15T09:30Z,2026-05-15T10:00Z,3,Electricity North West,North West England,140,moderate
+2026-05-15T10:00:00+00:00,2026-05-15T09:30Z,2026-05-15T10:00Z,13,UK Power Networks,London,210,moderate

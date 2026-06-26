@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carbon-workload
+  namespace: sustaincloud
+  labels:
+    app: carbon-workload
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: carbon-workload
+  template:
+    metadata:
+      labels:
+        app: carbon-workload
+      annotations:
+        # Prometheus pod-scrape annotations (used by prometheus.yml job).
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: workload
+          # Built locally with: eval $(minikube docker-env) && docker build -t carbon-workload:phase1 .
+          image: carbon-workload:phase1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "192Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20

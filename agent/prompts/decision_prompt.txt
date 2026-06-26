@@ -1,0 +1,46 @@
+You are given a JSON snapshot of the current state across multiple UK regions.
+Choose ONE action from:
+
+  - "deploy"      : run the workload now on the recommended region
+  - "delay"       : postpone until carbon improves in the selected region
+  - "migrate"     : run on a DIFFERENT region than the workload's home region
+  - "rebalance"   : ask the controller to redistribute existing pods first
+
+You must ALSO choose a target region from `regions_top5[*].short_name`.
+
+Respond with JSON only, exactly this schema:
+
+{{
+  "action": "deploy" | "delay" | "migrate" | "rebalance",
+  "target_region": "<one of regions_top5[*].short_name>",
+  "target_region_id": <integer matching that region's region_id>,
+  "target_cluster": "<cluster-id or 'current'>",
+  "rationale": "<two short sentences: WHY this region and WHY this action>",
+  "confidence": <float between 0 and 1>,
+  "estimated_reduction_pct": <number, negative = worse than home, positive = cleaner>
+}}
+
+State snapshot:
+{snapshot}
+
+Heuristics already computed for you (use them, do NOT override silently):
+  - rule_recommendation: {rule_recommendation}
+  - sustainability_score: {sustainability_score}   (0 = bad, 1 = great)
+  - workload_priority_score: {workload_priority_score}  (0..1)
+
+Rules of thumb:
+  * Latency-sensitive workloads ("latency_sensitivity" == "high") should
+    prefer regions with low `latency_tier` even at a small carbon cost.
+  * A region is "materially cleaner" if its current_intensity is at least
+    25% below the home region's current_intensity.
+  * Migration is justified when the cleaner region is materially cleaner
+    OR when the home region's next_2h_avg trends meaningfully higher.
+  * Never delay a "high"-priority workload purely on carbon grounds —
+    migrate or rebalance instead.
+
+In your rationale ALWAYS:
+  (a) name the chosen region,
+  (b) state the comparison vs the home/runner-up region's intensity,
+  (c) state the expected reduction percentage.
+
+Return JSON only.

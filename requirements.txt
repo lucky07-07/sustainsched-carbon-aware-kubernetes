@@ -1,0 +1,39 @@
+# Phase 1 — Sustainable Cloud Orchestration
+# Core scientific stack
+pandas==2.2.2
+numpy==1.26.4
+
+# HTTP + API
+requests==2.32.3
+
+# Visualization + analysis (notebooks)
+matplotlib==3.9.0
+scikit-learn==1.5.0
+jupyter==1.0.0
+
+# Prometheus instrumentation (Python exporter for the demo workload)
+prometheus-client==0.20.0
+
+# Lightweight web server for the sample workload (exposes /metrics)
+flask==3.0.3
+
+# Phase 2 — Forecasting Intelligence Layer
+# PyTorch (CPU build by default; for CUDA on RTX 2060 install from the PyTorch
+# index, see README §Phase 2 Setup). torch 2.3.x is the last RTX 2060-friendly
+# Turing-supported line that does not require huge wheels.
+torch==2.3.1
+xgboost==2.1.1
+joblib==1.4.2
+tqdm==4.66.4
+seaborn==0.13.2
+
+# Phase 3 — Agentic AI Scheduling Layer
+langgraph==0.2.34
+langchain-core==0.3.10
+kubernetes==31.0.0
+typing-extensions>=4.12.0
+
+# Phase 4 — Integrated Runtime + REST API + Exporter + Simulation
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2

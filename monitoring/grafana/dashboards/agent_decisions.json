@@ -1,0 +1,291 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "tags": ["sustaincloud", "phase3", "agent"],
+  "title": "Sustainable Cloud — Agent Decisions (Phase 3)",
+  "uid": "sustaincloud-phase3-agent",
+  "timezone": "browser",
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Forecasted Carbon Intensity (gCO2/kWh)",
+      "id": 1,
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "workload_assumed_carbon_intensity_gco2_per_kwh", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green",  "value": null },
+              { "color": "yellow", "value": 150 },
+              { "color": "orange", "value": 250 },
+              { "color": "red",    "value": 350 }
+            ]
+          }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "type": "stat",
+      "title": "Cluster CPU Utilization",
+      "id": 2,
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"sustaincloud\"}[1m])) / scalar(count(kube_node_info))", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percentunit" } }
+    },
+    {
+      "type": "stat",
+      "title": "Workload Pods Ready",
+      "id": 3,
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum(kube_deployment_status_replicas_ready{namespace=\"sustaincloud\",deployment=\"carbon-workload\"})", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Workload Request Rate (req/s)",
+      "id": 4,
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(workload_requests_total[1m]))", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Sustainability driver — Carbon intensity (predicted)",
+      "id": 5,
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [
+        { "expr": "workload_assumed_carbon_intensity_gco2_per_kwh", "refId": "A", "legendFormat": "predicted" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Workload CPU + Memory (last 6h)",
+      "id": 6,
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "targets": [
+        { "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"sustaincloud\"}[1m]))",
+          "legendFormat": "cpu: {{pod}}", "refId": "A" },
+        { "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"sustaincloud\"}) / (1024*1024)",
+          "legendFormat": "mem MiB: {{pod}}", "refId": "B" }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Live AI Reasoning (latest decision)",
+      "id": 7,
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 14 },
+      "targets": [{
+        "expr": "sustaincloud_last_reasoning_info",
+        "refId": "A", "instant": true, "format": "table"
+      }],
+      "transformations": [
+        { "id": "filterFieldsByName",
+          "options": { "include": { "names": ["action", "region", "source", "rationale"] } } },
+        { "id": "organize",
+          "options": { "renameByName": { "action": "Action", "region": "Region",
+                                          "source": "Source", "rationale": "AI Rationale" } } }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#C3F73A" },
+          "custom": { "align": "left" }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "AI Rationale" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              { "id": "custom.width", "value": 700 }
+            ]},
+          { "matcher": { "id": "byName", "options": "Action" },
+            "properties": [
+              { "id": "mappings", "value": [
+                { "type": "value", "options": { "deploy":    { "color": "#00FFC2" } } },
+                { "type": "value", "options": { "delay":     { "color": "#FAC05E" } } },
+                { "type": "value", "options": { "migrate":   { "color": "#FF2079" } } },
+                { "type": "value", "options": { "rebalance": { "color": "#5BC0EB" } } }
+              ]},
+              { "id": "custom.cellOptions", "value": { "type": "color-background", "mode": "basic" } },
+              { "id": "custom.width", "value": 90 }
+            ]}
+        ]
+      },
+      "options": { "showHeader": true, "footer": { "show": false } }
+    },
+    {
+      "type": "state-timeline", "id": 71,
+      "title": "Pipeline Stages (observe -> ... -> orchestrate)",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 18 },
+      "targets": [{
+        "expr": "sustaincloud_current_workflow_stage",
+        "refId": "A", "legendFormat": "{{stage}}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "transparent", "value": null },
+            { "color": "#00FFC2", "value": 1 }
+          ]},
+          "custom": { "fillOpacity": 90 }
+        }
+      },
+      "options": { "showValue": "never", "mergeValues": true,
+        "legend": { "showLegend": true, "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "type": "table",
+      "title": "Pods in sustaincloud namespace",
+      "id": 8,
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 22 },
+      "targets": [
+        { "expr": "kube_pod_status_phase{namespace=\"sustaincloud\"} == 1", "refId": "A",
+          "format": "table", "instant": true }
+      ]
+    },
+
+    {
+      "type": "row", "id": 80,
+      "title": "Memory Intelligence + Sustainability Impact",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 30}, "collapsed": false, "panels": []
+    },
+    {
+      "type": "stat", "id": 81,
+      "title": "CO2 Avoided (cumulative)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 31 },
+      "targets": [{ "expr": "sustaincloud_carbon_avoided_grams_total", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decgrams", "decimals": 2,
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "yellow", "value": null },
+            { "color": "#9BC53D", "value": 10 },
+            { "color": "#00FFC2", "value": 100 }
+          ]}
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat", "id": 82,
+      "title": "Green Deployments",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 31 },
+      "targets": [{ "expr": "sustaincloud_green_deployments_total", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "fixedColor": "#00FFC2", "mode": "fixed" } } },
+      "options": { "colorMode": "background", "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "gauge", "id": 83,
+      "title": "Autonomy (LLM influence)",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 31 },
+      "targets": [{ "expr": "sustaincloud_autonomy_score", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1, "decimals": 2, "unit": "percentunit",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "#FAC05E", "value": null },
+            { "color": "#9BC53D", "value": 0.4 },
+            { "color": "#00FFC2", "value": 0.7 }
+          ]}
+        }
+      },
+      "options": { "showThresholdMarkers": true,
+        "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat", "id": 84,
+      "title": "Forecast Stability",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 31 },
+      "targets": [{ "expr": "sustaincloud_forecast_stability_score", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1, "decimals": 2, "unit": "percentunit",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "#FF2079", "value": null },
+            { "color": "#FAC05E", "value": 0.4 },
+            { "color": "#00FFC2", "value": 0.8 }
+          ]}
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "bargauge", "id": 85,
+      "title": "Most-Selected Regions (memory pattern)",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 36 },
+      "targets": [{
+        "expr": "topk(8, sum by (region) (sustaincloud_regional_decisions_total))",
+        "refId": "A", "legendFormat": "{{region}}"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "fixedColor": "#00FFC2", "mode": "fixed" }, "unit": "short" }
+      },
+      "options": { "orientation": "horizontal", "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "bargauge", "id": 86,
+      "title": "Most-Avoided Regions (recurring rejections)",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 36 },
+      "targets": [{
+        "expr": "topk(8, sum by (region) (sustaincloud_region_avoidance_total))",
+        "refId": "A", "legendFormat": "{{region}}"
+      }],
+      "fieldConfig": {
+        "defaults": { "color": { "fixedColor": "#FAC05E", "mode": "fixed" }, "unit": "short" }
+      },
+      "options": { "orientation": "horizontal", "displayMode": "lcd",
+        "showUnfilled": true,
+        "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "timeseries", "id": 87,
+      "title": "Cumulative Sustainability Gains",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 45 },
+      "targets": [
+        { "expr": "sustaincloud_carbon_avoided_grams_total",  "refId": "A", "legendFormat": "avoided gCO2" },
+        { "expr": "sustaincloud_green_deployments_total",     "refId": "B", "legendFormat": "green deployments" },
+        { "expr": "sustaincloud_dirty_deployments_avoided_total", "refId": "C", "legendFormat": "dirty avoided" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 18,
+                      "spanNulls": true },
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "avoided gCO2" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#00FFC2" } }]},
+          { "matcher": { "id": "byName", "options": "green deployments" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#9BC53D" } }]},
+          { "matcher": { "id": "byName", "options": "dirty avoided" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#FF2079" } }]}
+        ]
+      },
+      "options": { "tooltip": { "mode": "multi" },
+        "legend": { "showLegend": true, "displayMode": "table", "calcs": ["last", "max"] } }
+    }
+  ]
+}

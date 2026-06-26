@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-05-15T20:04:47.432067+00:00",
+  "selection_metric": "rmse",
+  "best_model": "xgboost",
+  "seq_len": 24,
+  "n_features": 23,
+  "feature_names": [
+    "forecast",
+    "hour",
+    "dow",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "actual_lag1",
+    "actual_lag2",
+    "actual_lag3",
+    "actual_lag6",
+    "actual_lag12",
+    "actual_lag24",
+    "actual_lag48",
+    "actual_roll3_mean",
+    "actual_roll3_std",
+    "actual_roll6_mean",
+    "actual_roll6_std",
+    "actual_roll12_mean",
+    "actual_roll12_std",
+    "actual_roll24_mean",
+    "actual_roll24_std"
+  ],
+  "scalers": {
+    "feature_scaler": "/mnt/d/M.TECH/SEM-2/CC/Project/models/artifacts/feature_scaler.joblib",
+    "target_scaler": "/mnt/d/M.TECH/SEM-2/CC/Project/models/artifacts/target_scaler.joblib"
+  },
+  "models": {
+    "lstm": {
+      "metrics": {
+        "mae": 10.036194670434092,
+        "rmse": 12.307663832298777,
+        "mape": 11.538208667647076,
+        "r2": 0.8536763876286736
+      },
+      "artifact": "/mnt/d/M.TECH/SEM-2/CC/Project/models/artifacts/lstm.pt"
+    },
+    "gru": {
+      "metrics": {
+        "mae": 8.350752568712421,
+        "rmse": 10.693368914311975,
+        "mape": 9.33813629596692,
+        "r2": 0.8895432493958666
+      },
+      "artifact": "/mnt/d/M.TECH/SEM-2/CC/Project/models/artifacts/gru.pt"
+    },
+    "xgboost": {
+      "metrics": {
+        "mae": 7.160333334230909,
+        "rmse": 9.288329442065097,
+        "mape": 9.031597028445068,
+        "r2": 0.9166628998083762
+      },
+      "artifact": "/mnt/d/M.TECH/SEM-2/CC/Project/models/artifacts/xgboost.joblib"
+    }
+  }
+}
