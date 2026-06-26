@@ -48,6 +48,33 @@ The project is organized in four phases:
 
 ---
 
+## Dashboards
+
+The agent's live state is rendered in a unified Grafana command center backed by the
+`sustaincloud_*` Prometheus series.
+
+**Autonomous AI Orchestration Command Center** — live decision, selected region,
+autonomy and sustainability scores, decision confidence, and the AI-vs-rule decision mix.
+
+![Command center](assets/screenshots/01-command-center.png)
+
+**Live AI Reasoning** — the explainable rationale (XGBoost forecast + Llama 3.2) behind
+each decision, alongside the regions the agent rejected and why.
+
+![AI reasoning](assets/screenshots/02-ai-reasoning.png)
+
+**Regional Intelligence** — current carbon intensity per UK region and the sustainability
+leaderboard used to pick the deployment target.
+
+![Regional heatmap](assets/screenshots/03-regional-heatmap.png)
+
+**Sustainability Impact** — cumulative CO₂ avoided, green deployments, combined
+optimization score, and the action distribution.
+
+![Sustainability impact](assets/screenshots/04-sustainability-impact.png)
+
+---
+
 ## System Architecture
 
 ```
