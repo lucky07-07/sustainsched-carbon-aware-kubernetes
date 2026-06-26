@@ -5,9 +5,11 @@ credentials.json
 *.pem
 secrets.*
 
-# --- Documents (keep .docx reports) ---
+# --- Documents ---
 *.pdf
 *.pptx
+*.docx
+*.doc
 
 # --- Python / caches ---
 __pycache__/
